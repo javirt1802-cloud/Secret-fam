@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Secreto Millonario</title>
+<style>
+:root{--bg:#101114;--panel:#1b1d22;--gold:#e7bf62;--gold2:#bd9140;--text:#f7f3e9;--muted:#aaa9a4;--line:#34353a;--red:#e66b68;--green:#7fc69b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#3a2b13 0,#171719 38%,#101114 75%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:980px;margin:auto;padding:28px 18px 12px;text-align:center}h1{font-family:Georgia,serif;color:var(--gold);letter-spacing:.08em;margin:0;font-size:clamp(2rem,6vw,3.6rem)}.sub{color:var(--muted);margin-top:8px}
+main{max-width:980px;margin:0 auto;padding:12px 18px 48px}.card{background:rgba(27,29,34,.96);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 14px 40px #0005}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.field{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #49494b;background:#111216;color:white;font:inherit;margin:6px 0}.btn{border:0;border-radius:10px;padding:13px 17px;background:var(--gold);color:#17130b;font-weight:800;font:inherit;cursor:pointer;margin:5px 4px 5px 0}.btn.secondary{background:#34363c;color:var(--text);border:1px solid #505158}.btn.danger{background:#813c3c;color:white}.btn:disabled{opacity:.4;cursor:not-allowed}.muted{color:var(--muted)}.gold{color:var(--gold)}.status{display:inline-block;border:1px solid var(--gold2);border-radius:999px;padding:5px 10px;color:var(--gold);font-size:.83rem}.big{font-size:clamp(2rem,8vw,4rem);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.mission{border:1px solid var(--gold2);border-radius:12px;padding:14px;margin:10px 0;background:#292318}.notice{padding:12px 14px;border-radius:10px;background:#27282d;border-left:3px solid var(--gold);margin:10px 0}.success{border-left-color:var(--green)}.error{border-left-color:var(--red)}.player{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}.player:last-child{border:0}.pill{font-size:.78rem;border-radius:20px;padding:4px 8px;background:#333;color:#ddd}.pill.done{background:#254331;color:#a9e6bd}textarea{min-height:180px;resize:vertical}footer{text-align:center;color:#777;font-size:.8rem;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>EL SECRETO MILLONARIO</h1><div class="sub">20 participantes · Una fortuna · Un secreto</div></header>
+<main>
+<section class="card">
+  <div class="grid">
+    <div><span class="status" id="phase">Registro</span><h2 id="headline">La fortuna está por revelarse</h2><p class="muted" id="intro">El organizador registra a los participantes y comienza la partida.</p></div>
+    <div style="text-align:center"><div class="muted">Tiempo de juego</div><div class="big" id="timer">30:00</div><div class="muted" id="timerHint">La cuenta inicia al comenzar.</div></div>
+  </div>
+</section>
+
+<section class="card" id="adminLogin">
+  <h2>Panel del organizador</h2><p class="muted">Ingresa el PIN para administrar la partida.</p>
+  <input class="field" id="pin" type="password" inputmode="numeric" placeholder="PIN de organizador">
+  <button class="btn" id="loginBtn">Entrar al panel</button><div id="loginMsg"></div>
+</section>
+
+<section class="card hidden" id="adminPanel">
+  <h2>Administración</h2><div class="notice">El panel de organizador no muestra quién es el millonario antes de la revelación final.</div>
+  <div id="registrationBox">
+    <label for="names"><b>Participantes (20 nombres, uno por línea)</b></label>
+    <textarea class="field" id="names" placeholder="Ana&#10;Luis&#10;María&#10;..."></textarea>
+    <button class="btn" id="savePlayers">Guardar los 20 participantes</button>
+    <button class="btn" id="startGame" disabled>Asignar millonario e iniciar</button>
+  </div>
+  <div id="adminLive" class="hidden">
+    <p><b>Participantes registrados:</b> <span id="count">0/20</span></p>
+    <div id="adminPlayers"></div>
+    <button class="btn" id="openVoting">Cerrar misiones e iniciar votación</button>
+    <button class="btn" id="finishVote">Cerrar votación y revelar resultado</button>
+  </div>
+  <hr style="border-color:var(--line);margin:18px 0">
+  <button class="btn secondary" id="copyLink">Copiar enlace para compartir</button>
+  <button class="btn danger" id="reset">Reiniciar partida</button>
+  <p class="muted">Comparte el enlace con todos. Cada persona debe abrirlo en su propio celular y seleccionar su nombre una sola vez.</p>
+</section>
+
+<section class="card" id="playerPanel">
+  <h2>Tu acceso de participante</h2>
+  <p class="muted" id="playerIntro">Cuando el organizador inicie la partida, selecciona tu nombre para descubrir tu tarjeta privada.</p>
+  <div id="claimBox">
+    <select class="field" id="playerSelect"><option value="">Selecciona tu nombre</option></select>
+    <button class="btn" id="claimBtn" disabled>Descubrir mi secreto</button>
+    <div id="claimMsg"></div>
+  </div>
+  <div id="privateCard" class="hidden"></div>
+  <div id="votingBox" class="hidden">
+    <h3>¿Quién crees que es el millonario?</h3>
+    <p class="muted">Tu voto es secreto. Solo puedes votar una vez y no puedes votarte a ti mismo.</p>
+    <select class="field" id="voteSelect"><option value="">Selecciona a una persona</option></select>
+    <button class="btn" id="voteBtn">Confirmar mi voto</button><div id="voteMsg"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Estado de la partida</h2><div id="publicPlayers" class="muted">Esperando el registro...</div>
+  <div id="resultBox" class="hidden"></div>
+</section>
+<footer>El Secreto Millonario · Juego familiar</footer>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let state = null, adminPin = "", myPlayerId = localStorage.getItem("sm_player_id"), privateRole = null, timerInterval = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function call(event,data){return new Promise(resolve=>socket.emit(event,data,resolve));}
+function showMsg(id,msg,type="notice"){ $(id).innerHTML = `<div class="notice ${type}">${esc(msg)}</div>`; }
+function phaseName(p){return ({registration:"Registro",mission:"Misiones secretas",voting:"Votación abierta",finished:"Partida terminada"})[p]||p;}
+function render(){
+ if(!state)return;
+ $("phase").textContent=phaseName(state.phase);
+ $("count").textContent=`${state.playerCount}/20`;
+ $("headline").textContent=({registration:"La fortuna está por revelarse",mission:"¡Que comiencen las misiones!",voting:"Llegó la hora de votar",finished:"La verdad ha salido a la luz"})[state.phase];
+ $("intro").textContent=({registration:"El organizador registra a los participantes y comienza la partida.",mission:"Todos conviven. Solo una persona conoce el secreto millonario.",voting:"Elige cuidadosamente a quien crees que tiene la fortuna.",finished:"Consulta el resultado de la investigación."})[state.phase];
+ $("registrationBox").classList.toggle("hidden",state.phase!=="registration");
+ $("adminLive").classList.toggle("hidden",state.phase==="registration");
+ $("startGame").disabled=state.playerCount!==20;
+ $("adminPlayers").innerHTML=state.players.map(p=>`<div class="player">${esc(p.name)} <span class="pill ${p.claimed?"done":""}">${p.claimed?"Tarjeta consultada":"Sin consultar"}</span></div>`).join("");
+ $("openVoting").classList.toggle("hidden",state.phase!=="mission");
+ $("finishVote").classList.toggle("hidden",state.phase!=="voting");
+ $("publicPlayers").innerHTML=state.players.length?state.players.map(p=>`<div class="player">${esc(p.name)} <span class="pill">${p.eliminated?"Eliminado":p.claimed?"Ya consultó su tarjeta":"Pendiente"}</span></div>`).join(""):"Todavía no hay participantes registrados.";
+ const available=state.players.filter(p=>!p.claimed&&!p.eliminated);
+ $("playerSelect").innerHTML='<option value="">Selecciona tu nombre</option>'+available.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ $("claimBtn").disabled=state.phase!=="mission"||available.length===0;
+ $("claimBox").classList.toggle("hidden",state.phase!=="mission"||!!privateRole);
+ $("privateCard").classList.toggle("hidden",!privateRole||state.phase==="finished");
+ $("votingBox").classList.toggle("hidden",state.phase!=="voting"||!myPlayerId);
+ const eligible=state.players.filter(p=>!p.eliminated&&p.id!==myPlayerId);
+ $("voteSelect").innerHTML='<option value="">Selecciona a una persona</option>'+eligible.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ $("voteBtn").disabled=!!(myPlayerId && window.hasVoted);
+ if(state.phase==="finished")renderResult(state.result);
+ if(state.phase==="mission"&&state.endsAt)startTimer(state.endsAt);
+ else if(state.phase!=="mission"){$("timer").textContent=state.phase==="registration"?"30:00":"00:00";$("timerHint").textContent=state.phase==="voting"?"Votación en curso":state.phase==="finished"?"Partida finalizada":"La cuenta inicia al comenzar.";}
+}
+function startTimer(end){
+ clearInterval(timerInterval);
+ const tick=()=>{let left=Math.max(0,end-Date.now());let m=Math.floor(left/60000),s=Math.floor(left%60000/1000);$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timerHint").textContent=left?"Tiempo restante":"¡Tiempo terminado! Pide al organizador que abra la votación.";};
+ tick();timerInterval=setInterval(tick,500);
+}
+function renderResult(r){
+ if(!r)return;
+ $("resultBox").classList.remove("hidden");
+ $("resultBox").innerHTML=`<div class="notice ${r.caught?"success":"error"}"><h2>${r.caught?"¡EL MILLONARIO FUE DESCUBIERTO!":"¡EL MILLONARIO ESCAPÓ!"}</h2><p>La persona más votada fue <b>${esc(r.eliminatedName)}</b>, con ${r.votes} voto(s) de ${r.totalVotes} emitido(s).</p><h3>El millonario era: <span class="gold">${esc(r.millionaireName)}</span></h3><p>${r.caught?"¡Los investigadores ganan!":"La fortuna se queda con el millonario."}</p></div>`;
+}
+$("loginBtn").onclick=async()=>{let pin=$("pin").value;let r=await call("admin:login",{pin});if(r.ok){adminPin=pin;$("adminPanel").classList.remove("hidden");$("adminLogin").classList.add("hidden");showMsg("loginMsg","");}else showMsg("loginMsg","PIN incorrecto.","error");};
+$("savePlayers").onclick=async()=>{let names=$("names").value.split(/\r?\n/);let r=await call("admin:addPlayers",{pin:adminPin,names});if(r.ok)showMsg("loginMsg","Participantes guardados.");else showMsg("loginMsg",r.error,"error");};
+$("startGame").onclick=async()=>{let r=await call("admin:start",{pin:adminPin});if(r.ok)showMsg("loginMsg","Partida iniciada. Comparte el enlace.");else showMsg("loginMsg",r.error,"error");};
+$("playerSelect").onchange=()=>{$("claimBtn").disabled=!$("playerSelect").value;};
+$("claimBtn").onclick=async()=>{let id=$("playerSelect").value;let r=await call("player:claim",{playerId:id});if(!r.ok)return showMsg("claimMsg",r.error,"error");myPlayerId=id;localStorage.setItem("sm_player_id",id);privateRole=r;window.hasVoted=false;$("claimBox").classList.add("hidden");$("privateCard").classList.remove("hidden");$("privateCard").innerHTML=`<div class="mission"><h2 class="gold">${r.millionaire?"ERES EL MILLONARIO":"NO ERES EL MILLONARIO"}</h2><p>${esc(r.message)}</p>${r.millionaire?`<h3>Tus misiones secretas</h3><ol>${r.missions.map(m=>`<li>${esc(m)}</li>`).join("")}</ol><p class="gold"><b>¡No dejes que te descubran!</b></p>`:"<p>Convive con normalidad e intenta descubrir quién es el millonario.</p>"}</div>`;render();};
+$("openVoting").onclick=async()=>{let r=await call("admin:openVoting",{pin:adminPin});if(!r.ok)showMsg("loginMsg",r.error,"error");};
+$("voteBtn").onclick=async()=>{let targetId=$("voteSelect").value;if(!targetId)return showMsg("voteMsg","Selecciona a alguien.","error");let r=await call("player:vote",{voterId:myPlayerId,targetId});if(r.ok){window.hasVoted=true;$("voteBtn").disabled=true;showMsg("voteMsg","Tu voto quedó registrado. ¡Gracias por investigar!","success");}else showMsg("voteMsg",r.error,"error");};
+$("finishVote").onclick=async()=>{let r=await call("admin:finish",{pin:adminPin});if(!r.ok)showMsg("loginMsg",r.error,"error");};
+$("reset").onclick=async()=>{if(confirm("¿Seguro que quieres borrar la partida y comenzar de nuevo?")){let r=await call("admin:reset",{pin:adminPin});if(r.ok){privateRole=null;myPlayerId=null;localStorage.removeItem("sm_player_id");window.hasVoted=false;$("privateCard").innerHTML="";$("resultBox").classList.add("hidden");$("names").value="";showMsg("loginMsg","Partida reiniciada.");}}};
+$("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(location.href);showMsg("loginMsg","Enlace copiado. Envíalo al grupo familiar.","success");}catch(e){showMsg("loginMsg","Copia manualmente el enlace de la barra del navegador.");}};
+socket.on("state",s=>{
+ state=s; render();
+ if(myPlayerId && !privateRole && state.phase!=="registration"){
+   call("player:resume",{playerId:myPlayerId}).then(r=>{
+     if(r.ok){ privateRole=r; $("claimBox").classList.add("hidden"); $("privateCard").classList.remove("hidden");
+       $("privateCard").innerHTML=`<div class="mission"><h2 class="gold">${r.millionaire?"ERES EL MILLONARIO":"NO ERES EL MILLONARIO"}</h2><p>${esc(r.message)}</p>${r.millionaire?`<h3>Tus misiones secretas</h3><ol>${r.missions.map(m=>`<li>${esc(m)}</li>`).join("")}</ol><p class="gold"><b>¡No dejes que te descubran!</b></p>`:"<p>Convive con normalidad e intenta descubrir quién es el millonario.</p>"}</div>`;
+       render();
+     }
+   });
+ }
+});
+</script>
+</body></html>
